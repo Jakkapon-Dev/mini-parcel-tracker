@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, computed_field
+from pydantic import BaseModel, Field, StringConstraints, computed_field
 
 from app.domain import TRANSITIONS, ParcelStatus
 
@@ -14,23 +14,10 @@ NonBlankStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 class ParcelCreate(BaseModel):
     """No status field: every new parcel starts as PENDING (the column default)."""
 
-    model_config = ConfigDict(
-        json_schema_extra={
-            "examples": [
-                {
-                    "tracking_number": "TH0000000101",
-                    "sender_name": "Somchai Jaidee",
-                    "receiver_name": "Somsri Rakdee",
-                    "destination": "Bangkok",
-                }
-            ]
-        }
-    )
-
-    tracking_number: NonBlankStr = Field(max_length=50)
-    sender_name: NonBlankStr = Field(max_length=100)
-    receiver_name: NonBlankStr = Field(max_length=100)
-    destination: NonBlankStr = Field(max_length=255)
+    tracking_number: NonBlankStr = Field(max_length=50, examples=["TH0000000101"])
+    sender_name: NonBlankStr = Field(max_length=100, examples=["Somchai Jaidee"])
+    receiver_name: NonBlankStr = Field(max_length=100, examples=["Somsri Rakdee"])
+    destination: NonBlankStr = Field(max_length=255, examples=["Bangkok"])
 
 
 class StatusUpdate(BaseModel):
@@ -56,5 +43,3 @@ class Parcel(BaseModel):
 class ParcelPage(BaseModel):
     items: list[Parcel]
     total: int
-    page: int
-    page_size: int

@@ -15,7 +15,7 @@ def list_parcels(
     items, total = repo.list_page(
         status, limit=page_size, offset=(page - 1) * page_size
     )
-    return ParcelPage(items=items, total=total, page=page, page_size=page_size)
+    return ParcelPage(items=items, total=total)
 
 
 def get_parcel(repo: ParcelRepository, parcel_id: int) -> Parcel:
