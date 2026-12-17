@@ -5,6 +5,7 @@ from collections.abc import Iterator
 import psycopg
 from psycopg.errors import UniqueViolation
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 from app import config
 from app.domain import DuplicateTrackingNumber, ParcelStatus
@@ -75,11 +76,16 @@ class ParcelRepository:
         return Parcel.model_validate(row)
 
 
+# Opened and closed by the app lifespan in main.py.
+pool = ConnectionPool(
+    config.DATABASE_URL,
+    kwargs={"autocommit": True, "row_factory": dict_row},
+    open=False,
+)
+
+
 def get_repository() -> Iterator[ParcelRepository]:
     """FastAPI dependency. Autocommit: each statement commits on its own unless
-    wrapped in `conn.transaction()`."""
-    # Trade-off: one connection per request; add psycopg_pool when traffic grows.
-    with psycopg.connect(
-        config.DATABASE_URL, autocommit=True, row_factory=dict_row
-    ) as conn:
+    wrapped in `transaction()`."""
+    with pool.connection() as conn:
         yield ParcelRepository(conn)

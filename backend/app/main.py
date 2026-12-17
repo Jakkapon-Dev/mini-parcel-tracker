@@ -1,3 +1,6 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -7,8 +10,17 @@ from app.domain import (
     InvalidStatusTransition,
     ParcelNotFound,
 )
+from app.repository import pool
 
-app = FastAPI(title="Mini Parcel & Status Tracker API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    pool.open()
+    yield
+    pool.close()
+
+
+app = FastAPI(title="Mini Parcel & Status Tracker API", lifespan=lifespan)
 app.include_router(router)
 
 # The only place domain errors meet HTTP status codes.
