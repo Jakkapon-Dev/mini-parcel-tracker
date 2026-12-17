@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from app import service
+from app.cache import ParcelCache, get_cache
 from app.domain import ParcelStatus
 from app.repository import ParcelRepository, get_repository
 from app.schemas import Parcel, ParcelCreate, ParcelPage, StatusUpdate
@@ -12,6 +13,7 @@ from app.schemas import Parcel, ParcelCreate, ParcelPage, StatusUpdate
 router = APIRouter(prefix="/parcels", tags=["parcels"])
 
 Repo = Annotated[ParcelRepository, Depends(get_repository)]
+Cache = Annotated[ParcelCache, Depends(get_cache)]
 
 
 @router.post("", status_code=201)
@@ -30,10 +32,12 @@ def list_parcels(
 
 
 @router.get("/{parcel_id}")
-def get_parcel(parcel_id: int, repo: Repo) -> Parcel:
-    return service.get_parcel(repo, parcel_id)
+def get_parcel(parcel_id: int, repo: Repo, cache: Cache) -> Parcel:
+    return service.get_parcel(repo, cache, parcel_id)
 
 
 @router.patch("/{parcel_id}/status")
-def update_status(parcel_id: int, body: StatusUpdate, repo: Repo) -> Parcel:
-    return service.update_status(repo, parcel_id, body.status)
+def update_status(
+    parcel_id: int, body: StatusUpdate, repo: Repo, cache: Cache
+) -> Parcel:
+    return service.update_status(repo, cache, parcel_id, body.status)

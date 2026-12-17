@@ -28,8 +28,11 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-parcel}:${POSTGRES_PASSWORD:-parcel}@postgres:5432/${POSTGRES_DB:-parcel}
+      REDIS_URL: redis://redis:6379/0
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
 volumes:
