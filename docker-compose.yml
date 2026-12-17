@@ -26,6 +26,11 @@ services:
     build: ./backend
     ports:
       - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-parcel}:${POSTGRES_PASSWORD:-parcel}@postgres:5432/${POSTGRES_DB:-parcel}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   pgdata:

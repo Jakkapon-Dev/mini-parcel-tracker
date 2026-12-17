@@ -1,0 +1,34 @@
+"""HTTP routes. Parse the request, call the service, return its result."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
+
+from app import service
+from app.domain import ParcelStatus
+from app.repository import ParcelRepository, get_repository
+from app.schemas import Parcel, ParcelCreate, ParcelPage
+
+router = APIRouter(prefix="/parcels", tags=["parcels"])
+
+Repo = Annotated[ParcelRepository, Depends(get_repository)]
+
+
+@router.post("", status_code=201)
+def create_parcel(body: ParcelCreate, repo: Repo) -> Parcel:
+    return service.create_parcel(repo, body)
+
+
+@router.get("")
+def list_parcels(
+    repo: Repo,
+    status: ParcelStatus | None = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 10,
+) -> ParcelPage:
+    return service.list_parcels(repo, status, page, page_size)
+
+
+@router.get("/{parcel_id}")
+def get_parcel(parcel_id: int, repo: Repo) -> Parcel:
+    return service.get_parcel(repo, parcel_id)

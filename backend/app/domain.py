@@ -22,6 +22,16 @@ TRANSITIONS: dict[ParcelStatus, tuple[ParcelStatus, ...]] = {
 }
 
 
+class ParcelNotFound(Exception):
+    def __init__(self, parcel_id: int):
+        super().__init__(f"Parcel {parcel_id} not found")
+
+
+class DuplicateTrackingNumber(Exception):
+    def __init__(self, tracking_number: str):
+        super().__init__(f"Tracking number {tracking_number} already exists")
+
+
 class InvalidStatusTransition(Exception):
     def __init__(self, current: ParcelStatus, requested: ParcelStatus):
         allowed = ", ".join(TRANSITIONS[current]) or f"none, {current} is final"
