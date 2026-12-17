@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from app import service
 from app.domain import ParcelStatus
 from app.repository import ParcelRepository, get_repository
-from app.schemas import Parcel, ParcelCreate, ParcelPage
+from app.schemas import Parcel, ParcelCreate, ParcelPage, StatusUpdate
 
 router = APIRouter(prefix="/parcels", tags=["parcels"])
 
@@ -32,3 +32,8 @@ def list_parcels(
 @router.get("/{parcel_id}")
 def get_parcel(parcel_id: int, repo: Repo) -> Parcel:
     return service.get_parcel(repo, parcel_id)
+
+
+@router.patch("/{parcel_id}/status")
+def update_status(parcel_id: int, body: StatusUpdate, repo: Repo) -> Parcel:
+    return service.update_status(repo, parcel_id, body.status)

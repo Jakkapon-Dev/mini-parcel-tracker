@@ -2,7 +2,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.api import router
-from app.domain import DuplicateTrackingNumber, ParcelNotFound
+from app.domain import (
+    DuplicateTrackingNumber,
+    InvalidStatusTransition,
+    ParcelNotFound,
+)
 
 app = FastAPI(title="Mini Parcel & Status Tracker API")
 app.include_router(router)
@@ -11,6 +15,7 @@ app.include_router(router)
 ERROR_STATUS_CODES: dict[type[Exception], int] = {
     ParcelNotFound: 404,
     DuplicateTrackingNumber: 409,
+    InvalidStatusTransition: 409,
 }
 
 

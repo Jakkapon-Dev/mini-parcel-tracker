@@ -33,6 +33,10 @@ class ParcelCreate(BaseModel):
     destination: NonBlankStr = Field(max_length=255)
 
 
+class StatusUpdate(BaseModel):
+    status: ParcelStatus
+
+
 class Parcel(BaseModel):
     id: int
     tracking_number: str

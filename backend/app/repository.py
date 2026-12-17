@@ -15,6 +15,9 @@ class ParcelRepository:
     def __init__(self, conn: psycopg.Connection):
         self.conn = conn
 
+    def transaction(self) -> psycopg.Transaction:
+        return self.conn.transaction()
+
     def create(self, data: ParcelCreate) -> Parcel:
         try:
             row = self.conn.execute(
@@ -55,6 +58,21 @@ class ParcelRepository:
             "SELECT * FROM parcels WHERE id = %s", (parcel_id,)
         ).fetchone()
         return Parcel.model_validate(row) if row else None
+
+    def get_for_update(self, parcel_id: int) -> Parcel | None:
+        """Lock the row until the surrounding transaction ends, so two concurrent
+        status changes can't both pass the transition check."""
+        row = self.conn.execute(
+            "SELECT * FROM parcels WHERE id = %s FOR UPDATE", (parcel_id,)
+        ).fetchone()
+        return Parcel.model_validate(row) if row else None
+
+    def update_status(self, parcel_id: int, status: ParcelStatus) -> Parcel:
+        row = self.conn.execute(
+            "UPDATE parcels SET status = %s, updated_at = now() WHERE id = %s RETURNING *",
+            (status, parcel_id),
+        ).fetchone()
+        return Parcel.model_validate(row)
 
 
 def get_repository() -> Iterator[ParcelRepository]:

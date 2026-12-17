@@ -1,6 +1,6 @@
 """Use cases of the API. Applies the domain rules; knows nothing about HTTP."""
 
-from app.domain import ParcelNotFound, ParcelStatus
+from app.domain import ParcelNotFound, ParcelStatus, check_transition
 from app.repository import ParcelRepository
 from app.schemas import Parcel, ParcelCreate, ParcelPage
 
@@ -23,3 +23,14 @@ def get_parcel(repo: ParcelRepository, parcel_id: int) -> Parcel:
     if parcel is None:
         raise ParcelNotFound(parcel_id)
     return parcel
+
+
+def update_status(
+    repo: ParcelRepository, parcel_id: int, new_status: ParcelStatus
+) -> Parcel:
+    with repo.transaction():
+        parcel = repo.get_for_update(parcel_id)
+        if parcel is None:
+            raise ParcelNotFound(parcel_id)
+        check_transition(parcel.status, new_status)
+        return repo.update_status(parcel_id, new_status)
