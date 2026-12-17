@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
-import { STATUSES, listParcels, type ParcelPage, type ParcelStatus } from './api'
+import { STATUSES, listParcels, type Parcel, type ParcelPage, type ParcelStatus } from './api'
+import { CreateParcelForm } from './CreateParcelForm'
 import { ParcelTable } from './ParcelTable'
 
 const PAGE_SIZE = 10
+const TOAST_MS = 4000
 
 type StatusFilter = ParcelStatus | ''
+type Toast = { kind: 'success' | 'error'; text: string }
 
 // Each result is tagged with the query it answers, so "loading" just means
 // the result we hold belongs to another query. Responses for a query the user
@@ -32,6 +35,13 @@ export default function App() {
   const [page, setPage] = useState(1)
   const [reloadKey, setReloadKey] = useState(0)
   const { data, error, loading } = useParcels(status, page, reloadKey)
+  const [toast, setToast] = useState<Toast | null>(null)
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), TOAST_MS)
+    return () => clearTimeout(timer)
+  }, [toast])
 
   const reload = () => setReloadKey((key) => key + 1)
   const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE))
@@ -41,9 +51,24 @@ export default function App() {
     setPage(1)
   }
 
+  function handleCreated(parcel: Parcel) {
+    setToast({ kind: 'success', text: `Created parcel ${parcel.tracking_number}` })
+    // Newest first, so the new parcel tops the unfiltered first page.
+    changeFilter('')
+    reload()
+  }
+
   return (
     <main>
       <h1>Parcel Tracker</h1>
+
+      <section className="card">
+        <h2>New parcel</h2>
+        <CreateParcelForm
+          onCreated={handleCreated}
+          onError={(text) => setToast({ kind: 'error', text })}
+        />
+      </section>
 
       <section className="card">
         <header className="toolbar">
@@ -85,6 +110,12 @@ export default function App() {
           </button>
         </nav>
       </section>
+
+      {toast && (
+        <div className={`toast ${toast.kind}`} role={toast.kind === 'error' ? 'alert' : 'status'}>
+          {toast.text}
+        </div>
+      )}
     </main>
   )
 }

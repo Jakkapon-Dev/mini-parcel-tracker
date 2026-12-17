@@ -20,6 +20,11 @@ export interface ParcelPage {
   total: number
 }
 
+export type NewParcel = Pick<
+  Parcel,
+  'tracking_number' | 'sender_name' | 'receiver_name' | 'destination'
+>
+
 interface ValidationIssue {
   loc: (string | number)[]
   msg: string
@@ -49,4 +54,8 @@ export function listParcels(status: ParcelStatus | '', page: number, pageSize: n
   const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) })
   if (status) params.set('status', status)
   return request<ParcelPage>(`/parcels?${params}`)
+}
+
+export function createParcel(parcel: NewParcel) {
+  return request<Parcel>('/parcels', { method: 'POST', body: JSON.stringify(parcel) })
 }
