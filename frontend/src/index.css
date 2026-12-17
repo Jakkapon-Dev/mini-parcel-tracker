@@ -54,6 +54,19 @@ button.primary {
   color: #fff;
 }
 
+button.danger {
+  border-color: #f29b9b;
+  color: #ab091e;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.actions button + button {
+  margin-left: 6px;
+}
+
 input {
   padding: 6px 8px;
   border: 1px solid #cbd2d9;

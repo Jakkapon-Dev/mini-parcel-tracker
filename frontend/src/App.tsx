@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
-import { STATUSES, listParcels, type Parcel, type ParcelPage, type ParcelStatus } from './api'
+import {
+  STATUSES,
+  listParcels,
+  updateStatus,
+  type Parcel,
+  type ParcelPage,
+  type ParcelStatus,
+} from './api'
 import { CreateParcelForm } from './CreateParcelForm'
 import { ParcelTable } from './ParcelTable'
 
@@ -36,6 +43,7 @@ export default function App() {
   const [reloadKey, setReloadKey] = useState(0)
   const { data, error, loading } = useParcels(status, page, reloadKey)
   const [toast, setToast] = useState<Toast | null>(null)
+  const [busyId, setBusyId] = useState<number | null>(null)
 
   useEffect(() => {
     if (!toast) return
@@ -56,6 +64,23 @@ export default function App() {
     // Newest first, so the new parcel tops the unfiltered first page.
     changeFilter('')
     reload()
+  }
+
+  async function changeStatus(parcel: Parcel, next: ParcelStatus) {
+    const cancelling = next === 'CANCELLED'
+    if (cancelling && !window.confirm(`Cancel parcel ${parcel.tracking_number}? This is final.`)) {
+      return
+    }
+    setBusyId(parcel.id)
+    try {
+      await updateStatus(parcel.id, next)
+      setToast({ kind: 'success', text: `${parcel.tracking_number} is now ${next}` })
+    } catch (error) {
+      setToast({ kind: 'error', text: (error as Error).message })
+    } finally {
+      setBusyId(null)
+      reload() // also after a 409: the row was probably stale, show the real status
+    }
   }
 
   return (
@@ -93,7 +118,7 @@ export default function App() {
         ) : (
           data && (
             <div className={loading ? 'dimmed' : undefined}>
-              <ParcelTable parcels={data.items} />
+              <ParcelTable parcels={data.items} busyId={busyId} onChangeStatus={changeStatus} />
             </div>
           )
         )}

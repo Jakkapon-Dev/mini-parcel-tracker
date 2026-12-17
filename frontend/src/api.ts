@@ -59,3 +59,10 @@ export function listParcels(status: ParcelStatus | '', page: number, pageSize: n
 export function createParcel(parcel: NewParcel) {
   return request<Parcel>('/parcels', { method: 'POST', body: JSON.stringify(parcel) })
 }
+
+export function updateStatus(id: number, status: ParcelStatus) {
+  return request<Parcel>(`/parcels/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  })
+}
