@@ -67,8 +67,7 @@ export default function App() {
   }
 
   async function changeStatus(parcel: Parcel, next: ParcelStatus) {
-    const cancelling = next === 'CANCELLED'
-    if (cancelling && !window.confirm(`Cancel parcel ${parcel.tracking_number}? This is final.`)) {
+    if (next === 'CANCELLED' && !window.confirm(`Cancel ${parcel.tracking_number}? This is final.`)) {
       return
     }
     setBusyId(parcel.id)

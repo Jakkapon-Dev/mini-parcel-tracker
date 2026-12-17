@@ -25,28 +25,18 @@ export type NewParcel = Pick<
   'tracking_number' | 'sender_name' | 'receiver_name' | 'destination'
 >
 
-interface ValidationIssue {
-  loc: (string | number)[]
-  msg: string
-}
-
-// FastAPI sends `detail` as a string for our own errors and as a list for 422s.
-function errorMessage(status: number, body: { detail?: string | ValidationIssue[] } | null) {
-  const detail = body?.detail
-  if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) {
-    return detail.map((issue) => `${issue.loc.at(-1)}: ${issue.msg}`).join('; ')
-  }
-  return `Request failed (${status})`
-}
-
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, {
     ...init,
     headers: { 'Content-Type': 'application/json' },
   })
   const body = await response.json().catch(() => null)
-  if (!response.ok) throw new Error(errorMessage(response.status, body))
+  if (!response.ok) {
+    // Our 404/409s carry a readable `detail` string. 422 lists are blocked earlier
+    // by the form's own validation, and anything else gets the generic message.
+    const detail = body?.detail
+    throw new Error(typeof detail === 'string' ? detail : `Request failed (${response.status})`)
+  }
   return body as T
 }
 
